@@ -14,6 +14,8 @@ class GameView(arcade.Window):
     def __init__(self, width, height, title, ll_spn=None, add_params=None):
         super().__init__(width, height, title)
         self.ll_spn = ll_spn
+        # ll=37.606281,55.822883&spn=0.004105499999997875,0.0023110000000023945
+        # <class 'str'>
         self.add_params = add_params
         self.background = None
 
@@ -33,8 +35,29 @@ class GameView(arcade.Window):
             ),
         )
 
+
+    def on_key_press(self, key, modifiers):
+        # Обработка клавиш
+        print(key)
+        cut = self.ll_spn.split('spn=')
+        spn = list(map(float,cut[-1].split(',')))
+        if key == arcade.key.PAGE_UP:
+            spn[0] = spn[0] + 0.01
+            spn[1] = spn[1] + 0.01
+
+        elif key == arcade.key.PAGE_DOWN:
+            spn[0] = spn[0] - 0.01
+            spn[1] = spn[1] - 0.01
+
+        self.ll_spn = f'{cut[0]}spn={spn[0]},{spn[1]}'
+        self.on_update()
+
+
+
     def get_image(self):
         if self.ll_spn:
+            print(self.ll_spn)
+            print(type(self.ll_spn))
             map_request = f"https://static-maps.yandex.ru/v1?apikey={API_KEY_STATIC}&{self.ll_spn}"
         else:
             map_request = f"https://static-maps.yandex.ru/v1?apikey={API_KEY_STATIC}&"
